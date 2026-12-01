@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Plant Cloud</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #2d6a4f;
+      --primary-light: #40916c;
+      --primary-bg: #f0f7f4;
+      --accent: #d8f3dc;
+      --text-dark: #1b4332;
+      --text-muted: #52796f;
+      --white: #ffffff;
+      --danger: #c1121f;
+      --shadow: 0 4px 20px rgba(45, 106, 79, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      background-color: var(--primary-bg);
+      color: var(--text-dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1b4332, var(--primary));
+      color: var(--white);
+      padding: 2rem 1rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 600;
+    }
+
+    header p {
+      font-size: 0.98rem;
+      opacity: 0.9;
+      margin-top: 0.25rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 1.2rem 2.5rem;
+      flex: 1;
+    }
+
+    .nav-bar {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 0.85rem 1.2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-back {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.92rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      background: var(--primary-bg);
+      border: 1px solid var(--accent);
+      transition: background 0.2s;
+    }
+
+    .btn-back:hover {
+      background: var(--accent);
+    }
+
+    .admin-user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .badge-admin {
+      background: var(--accent);
+      color: var(--primary);
+      padding: 0.2rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-logout {
+      background: #fff0f0;
+      color: var(--danger);
+      border: 1px solid #f5a3a3;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-logout:hover {
+      background: #ffe0e0;
+    }
+
+    .alert-banner {
+      display: none;
+      padding: 0.9rem 1.2rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    .alert-success {
+      background: #d8f3dc;
+      color: #1b4332;
+      border: 1px solid #74c69d;
+    }
+
+    .alert-error {
+      background: #ffe5e5;
+      color: var(--danger);
+      border: 1px solid #f5a3a3;
+    }
+
+    .login-card {
+      max-width: 440px;
+      margin: 2rem auto;
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--accent);
+    }
+
+    .login-card h2 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .login-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.3rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    .form-group input {
+      padding: 0.72rem 0.95rem;
+      border: 1.5px solid #d1e3dc;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary-light);
+    }
+
+    .btn-login {
+      width: 100%;
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      padding: 0.8rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.4rem;
+    }
+
+    .btn-login:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-login:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+
+    .dashboard-panel {
+      display: none;
+    }
+
+    .dashboard-panel.visible {
+      display: block;
+    }
+
+    .panel-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 1.8rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.8rem;
+      border: 1px solid var(--accent);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .panel-header h2 {
+      font-size: 1.28rem;
+      color: var(--primary);
+    }
+
+    .btn-refresh {
+      background: var(--primary-bg);
+      color: var(--primary);
+      border: 1px solid var(--accent);
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-refresh:hover {
+      background: var(--accent);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background: var(--primary-bg);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.2rem;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .chart-card {
+      background: #fafdfb;
+      border: 1px solid #e1efe8;
+      border-radius: 12px;
+      padding: 1rem;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-card h3 {
+      font-size: 1rem;
+      color: var(--text-dark);
+      margin-bottom: 0.75rem;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid #e6f0ec;
+    }
+
+    th {
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .thumb-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--accent);
+      display: block;
+    }
+
+    .btn-delete {
+      background: #fff0f0;
+      color: var(--danger);
+      border: 1px solid #f5a3a3;
+      padding: 0.35rem 0.75rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: #ffd6d6;
+    }
+
+    footer {
+      background-color: var(--white);
+      border-top: 1px solid var(--accent);
+      text-align: center;
+      padding: 1.3rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: auto;
+    }
+
+    footer strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🔐 Plant Cloud — Admin Backoffice</h1>
+    <p>ระบบจัดการหลังบ้าน สถิติการใช้งาน และรายงานกราฟข้อมูลพรรณไม้</p>
+  </header>
+
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html" class="btn-back">← กลับหน้าหลัก (ทะเบียนพรรณไม้)</a>
+      <div class="admin-user-info" id="admin-nav-status">
+        <span>สถานะ: ยังไม่ได้เข้าสู่ระบบ</span>
+      </div>
+    </div>
+
+    <div id="alert-banner" class="alert-banner"></div>
+
+    <section id="login-section" class="login-card">
+      <h2>เข้าสู่ระบบผู้ดูแลระบบ</h2>
+      <p>กรุณาล็อกอินด้วยบัญชีแอดมินเพื่อเข้าถึงแดชบอร์ดและกราฟหลังบ้าน</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="admin_email">อีเมลแอดมิน</label>
+          <input type="email" id="admin_email" placeholder="admin@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="admin_password">รหัสผ่าน</label>
+          <input type="password" id="admin_password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-login" id="submit-login-btn">เข้าสู่ระบบแอดมิน</button>
+      </form>
+    </section>
+
+    <main id="dashboard-section" class="dashboard-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>📊 ภาพรวมข้อมูลและกราฟหลังบ้าน</h2>
+          <button type="button" class="btn-refresh" id="refresh-btn">🔄 รีเฟรชข้อมูล</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">พรรณไม้ทั้งหมดในระบบ</div>
+            <div class="stat-value" id="stat-total-plants">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">มีรูปภาพแนบแล้ว</div>
+            <div class="stat-value" id="stat-with-image">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">จำนวนสถานที่ปลูก</div>
+            <div class="stat-value" id="stat-locations">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">ยอดการใช้งานหน้าเว็บ (บันทึก/แก้ไข/ค้นหา)</div>
+            <div class="stat-value" id="stat-usage-total">0</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>จำนวนพรรณไม้แยกตามสถานที่ปลูก</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="locationChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>สัดส่วนรูปภาพและสถิติการใช้งาน</h3>
+            <div class="chart-canvas-wrap">
+              <canvas id="usageChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>🗂️ จัดการรายการพรรณไม้ในฐานข้อมูล (<span id="table-count">0</span>)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รูปภาพ</th>
+                <th>รหัส</th>
+                <th>ชื่อพรรณไม้</th>
+                <th>สถานที่ปลูก</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-plant-tbody">
+              <tr><td colspan="5">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <p>สงวนสิทธิ์นี้เป็นของ <strong>นางสาวสิตานัน เสียงหวาน</strong> | <strong>วิทยาลัยอาชีวศึกษาแพร่</strong></p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const db = window.supabase.createClient(
+      'https://lrtexowjejlyspampsqf.supabase.co',
+      'sb_publishable_zE4Tiuv82X_Z211snuUjZg_J_CXcyyc'
+    );
+
+    let allPlants = [];
+    let hasIdColumn = true;
+    let currentUser = null;
+    let locationChartInstance = null;
+    let usageChartInstance = null;
+
+    const defaultImage = 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=80';
+
+    const alertBanner = document.getElementById('alert-banner');
+    const loginSection = document.getElementById('login-section');
+    const dashboardSection = document.getElementById('dashboard-section');
+    const adminNavStatus = document.getElementById('admin-nav-status');
+    const loginForm = document.getElementById('login-form');
+    const submitLoginBtn = document.getElementById('submit-login-btn');
+
+    function showAlert(message, type = 'success') {
+      alertBanner.textContent = message;
+      alertBanner.className = `alert-banner show alert-${type}`;
+      setTimeout(() => {
+        alertBanner.classList.remove('show');
+      }, 5000);
+    }
+
+    function getUsageStats() {
+      try {
+        const raw = localStorage.getItem('plant_cloud_usage_stats');
+        return raw ? JSON.parse(raw) : { addedCount: 0, editedImageCount: 0, searchCount: 0 };
+      } catch (_e) {
+        return { addedCount: 0, editedImageCount: 0, searchCount: 0 };
+      }
+    }
+
+    function applyAuthState(user) {
+      currentUser = user;
+      if (user) {
+        loginSection.style.display = 'none';
+        dashboardSection.classList.add('visible');
+        adminNavStatus.innerHTML = `
+          <span class="badge-admin">แอดมิน</span>
+          <span><strong>${user.email}</strong></span>
+          <button type="button" class="btn-logout" id="logout-btn">ออกจากระบบ</button>
+        `;
+        document.getElementById('logout-btn').addEventListener('click', handleLogout);
+        loadDashboardData();
+      } else {
+        loginSection.style.display = 'block';
+        dashboardSection.classList.remove('visible');
+        adminNavStatus.innerHTML = '<span>สถานะ: ยังไม่ได้เข้าสู่ระบบ</span>';
+      }
+    }
+
+    async function initAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      applyAuthState(session?.user || null);
+
+      db.auth.onAuthStateChange((_event, session) => {
+        applyAuthState(session?.user || null);
+      });
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitLoginBtn.disabled = true;
+      submitLoginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+
+      const email = document.getElementById('admin_email').value.trim();
+      const password = document.getElementById('admin_password').value;
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        showAlert('เข้าสู่ระบบแอดมินไม่สำเร็จ: ' + error.message, 'error');
+      } else {
+        loginForm.reset();
+        showAlert('เข้าสู่ระบบแอดมินเรียบร้อยแล้ว', 'success');
+      }
+
+      submitLoginBtn.disabled = false;
+      submitLoginBtn.textContent = 'เข้าสู่ระบบแอดมิน';
+    });
+
+    async function handleLogout() {
+      const { error } = await db.auth.signOut();
+      if (error) {
+        showAlert('ออกจากระบบไม่สำเร็จ: ' + error.message, 'error');
+      } else {
+        showAlert('ออกจากระบบเรียบร้อยแล้ว', 'success');
+      }
+    }
+
+    async function loadDashboardData() {
+      if (!currentUser) return;
+
+      let res = await db
+        .from('plants')
+        .select('id, plant_code, thai_name, location, image_url')
+        .order('plant_code');
+
+      if (res.error && res.error.message.includes('id')) {
+        hasIdColumn = false;
+        res = await db
+          .from('plants')
+          .select('plant_code, thai_name, location, image_url')
+          .order('plant_code');
+      }
+
+      if (res.error) {
+        showAlert('โหลดข้อมูลไม่สำเร็จ: ' + res.error.message, 'error');
+        return;
+      }
+
+      allPlants = res.data || [];
+      renderTable(allPlants);
+      renderCharts(allPlants);
+    }
+
+    function renderCharts(plants) {
+      if (typeof Chart === 'undefined') return;
+
+      const total = plants.length;
+      const withImg = plants.filter(p => p.image_url && p.image_url.trim() !== '').length;
+      const withoutImg = total - withImg;
+
+      const locMap = {};
+      for (const p of plants) {
+        const loc = (p.location && p.location.trim()) || 'ไม่ระบุสถานที่';
+        locMap[loc] = (locMap[loc] || 0) + 1;
+      }
+
+      const locLabels = Object.keys(locMap);
+      const locValues = Object.values(locMap);
+      const usage = getUsageStats();
+      const totalUsage = (usage.addedCount || 0) + (usage.editedImageCount || 0) + (usage.searchCount || 0);
+
+      document.getElementById('stat-total-plants').textContent = total;
+      document.getElementById('stat-with-image').textContent = withImg;
+      document.getElementById('stat-locations').textContent = locLabels.length;
+      document.getElementById('stat-usage-total').textContent = totalUsage;
+
+      const locCtx = document.getElementById('locationChart').getContext('2d');
+      if (locationChartInstance) locationChartInstance.destroy();
+      locationChartInstance = new Chart(locCtx, {
+        type: 'bar',
+        data: {
+          labels: locLabels.length ? locLabels : ['ไม่มีข้อมูล'],
+          datasets: [{
+            label: 'จำนวนพรรณไม้',
+            data: locValues.length ? locValues : [0],
+            backgroundColor: '#40916c',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+
+      const usageCtx = document.getElementById('usageChart').getContext('2d');
+      if (usageChartInstance) usageChartInstance.destroy();
+      usageChartInstance = new Chart(usageCtx, {
+        type: 'doughnut',
+        data: {
+          labels: [
+            `มีรูปภาพ (${withImg})`,
+            `ใช้รูปเริ่มต้น (${withoutImg})`,
+            `เพิ่มพรรณไม้ (${usage.addedCount || 0})`,
+            `แก้ไขรูป (${usage.editedImageCount || 0})`,
+            `ค้นหา (${usage.searchCount || 0})`
+          ],
+          datasets: [{
+            data: [
+              withImg,
+              withoutImg,
+              usage.addedCount || 0,
+              usage.editedImageCount || 0,
+              usage.searchCount || 0
+            ],
+            backgroundColor: ['#2d6a4f', '#95d5b2', '#52b788', '#74c69d', '#b7e4c7']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          }
+        }
+      });
+    }
+
+    function renderTable(plants) {
+      const tbody = document.getElementById('admin-plant-tbody');
+      document.getElementById('table-count').textContent = plants.length;
+
+      if (plants.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">ยังไม่มีข้อมูลพรรณไม้ในระบบ</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      for (const item of plants) {
+        const tr = document.createElement('tr');
+        const imgSrc = item.image_url && item.image_url.trim() !== '' ? item.image_url : defaultImage;
+
+        tr.innerHTML = `
+          <td><img src="${imgSrc}" alt="${item.thai_name}" class="thumb-img" onerror="this.src='${defaultImage}'"></td>
+          <td><strong>${item.plant_code}</strong></td>
+          <td>${item.thai_name}</td>
+          <td>${item.location || 'ไม่ระบุสถานที่'}</td>
+          <td><button type="button" class="btn-delete">ลบข้อมูล</button></td>
+        `;
+
+        tr.querySelector('.btn-delete').addEventListener('click', () => deletePlant(item));
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function deletePlant(item) {
+      if (!confirm(`ยืนยันการลบข้อมูล "${item.thai_name}" (${item.plant_code}) ใช่หรือไม่?`)) return;
+
+      let query = db.from('plants').delete();
+      if (hasIdColumn && item.id !== undefined) {
+        query = query.eq('id', item.id);
+      } else {
+        query = query.eq('plant_code', item.plant_code);
+      }
+
+      const { error } = await query;
+      if (error) {
+        showAlert('ลบข้อมูลไม่สำเร็จ: ' + error.message, 'error');
+      } else {
+        showAlert('ลบข้อมูลพรรณไม้เรียบร้อยแล้ว', 'success');
+        await loadDashboardData();
+      }
+    }
+
+    document.getElementById('refresh-btn').addEventListener('click', loadDashboardData);
+
+    initAuth();
+  </script>
+</body>
+</html>
